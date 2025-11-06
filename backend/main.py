@@ -28,7 +28,7 @@ OUTPUT_DIR.mkdir(exist_ok=True)
 dist_path = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 
 # Mount the dist directory at /notes
-# app.mount("/notes", StaticFiles(directory=dist_path, html=True), name="notes")
+app.mount("/notes", StaticFiles(directory=dist_path, html=True), name="notes")
 
 
 # Serve index.html for any subpaths under /notes (Vue Router history mode)
