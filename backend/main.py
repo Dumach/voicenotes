@@ -93,7 +93,7 @@ async def download_transcription(filename: str):
 def whisper_cli(
     file_path: str,
     model = "small",
-    language = "hungarian",
+    language = "Hungarian",
     task = "transcribe",
     output_format = "vtt",
     device = "cpu"
@@ -103,7 +103,7 @@ def whisper_cli(
     Args:
         file_path (str): _description_
         model (str, optional): _description_. Defaults to "small".
-        language (str, optional): _description_. Defaults to "hungarian".
+        language (str, optional): _description_. Defaults to "Hungarian".
         task (str, optional): _description_. Defaults to "transcribe".
         output_format (str, optional): _description_. Defaults to "vtt".
         device (str, optional): Sets the device which the model is loaded on to, eg: cuda. Defaults to "cpu".
