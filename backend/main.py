@@ -1,11 +1,12 @@
-# backend/main.py
-from fastapi import FastAPI, UploadFile,File
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, UploadFile, File, Form
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 import shutil
-import whisper
+import subprocess
+import shlex
+import uuid
 
 app = FastAPI()
 
@@ -17,11 +18,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+BASE_DIR = Path(__file__).resolve().parent
+UPLOAD_DIR = BASE_DIR / "uploads"
+OUTPUT_DIR = BASE_DIR / "transcriptions"
+UPLOAD_DIR.mkdir(exist_ok=True)
+OUTPUT_DIR.mkdir(exist_ok=True)
+
 # Path to the built frontend files
 dist_path = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 
 # Mount the dist directory at /notes
-app.mount("/notes", StaticFiles(directory=dist_path, html=True), name="notes")
+# app.mount("/notes", StaticFiles(directory=dist_path, html=True), name="notes")
+
 
 # Serve index.html for any subpaths under /notes (Vue Router history mode)
 @app.get("/notes/{full_path:path}")
@@ -31,28 +39,76 @@ async def serve_vue_app(full_path: str):
         return FileResponse(index_file)
     return {"error": "Vue build not found. Run 'npm run build' first."}
 
-UPLOAD_DIR = Path(__file__).resolve().parent / "uploads"
-UPLOAD_DIR.mkdir(exist_ok=True)
-
-model = whisper.load_model("turbo")
 
 @app.post("/upload-audio")
-async def upload_audio(file: UploadFile = File(...)):
-    file_path = UPLOAD_DIR / file.filename
+async def upload_audio(
+    file: UploadFile = File(...),
+    language: str = Form("Hungarian"),
+    include_timestamps: bool = Form(False),
+):
+    # Save uploaded file
+    file_id = uuid.uuid4().hex
+    file_path = UPLOAD_DIR / f"{file_id}_{file.filename}"
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
     print(f"Transcribing audio file: {file_path.absolute()}")
 
-    result = model.transcribe(str(file_path))
-    text = result["text"].strip()
+    # Choose output format
+    output_format = "vtt" if include_timestamps else "txt"
 
-    return {"filename": file.filename, "transcription": text}
+    # Transcribe
+    result = whisper_cli(
+        str(file_path), model="small", language=language, output_format=output_format
+    )
 
-# async def transcribe(file_path: str):
-#     import whisper
+    if result.returncode != 0:
+        print(result.stderr)
+        return JSONResponse(
+            status_code=500,
+            content={"error": "Transcription failed", "details": result.stderr},
+        )
 
-#     model = whisper.load_model("turbo")
-#     audio = whisper.load_audio(file_path)
-#     result = model.transcribe(audio)
-#     return result["text"]
+    # Find generated transcription file
+    output_file = next(OUTPUT_DIR.glob(f"{file_path.stem}*.{output_format}"), None)
+    if not output_file:
+        return JSONResponse(status_code=500, content={"error": "Output file not found"})
+
+    return{
+        "filename": file.filename,
+        "transcription_path": output_file.name,
+        "download_url": f"/download/{output_file.name}"
+    }
+
+@app.get("/download/{filename}")
+async def download_transcription(filename: str):
+    file_path = OUTPUT_DIR / filename
+    if file_path.exists():
+        return FileResponse(file_path, filename=filename)
+    return JSONResponse(status_code=404, content={"error": "File not found"})
+
+
+# Transcribe from cli
+def whisper_cli(
+    file_path: str,
+    model = "small",
+    language = "hungarian",
+    task = "transcribe",
+    output_format = "vtt"
+):
+    command = [
+        "whisper",
+        file_path,
+        "--model", model,
+        "--language", language,
+        "--task", task,
+        "--output_format", output_format,
+        "--output_dir", str(OUTPUT_DIR),
+    ]
+    command_str = shlex.join(command)
+    print(f"Running: {command_str}")
+    return subprocess.run(command, capture_output=True, text=True)
+
+if __name__ == "__main__":
+    transcription = whisper_cli("uploads/abc123.mp3", language="Hungarian")
+    print(transcription)

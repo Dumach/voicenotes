@@ -1,6 +1,7 @@
 # --------------- Custom ---------------
 .venv
-
+backend/uploads
+backend/transcriptions
 # --------------- Vue ---------------
 docs/_book
 
