@@ -74,6 +74,7 @@ async def upload_audio(
     if not output_file:
         return JSONResponse(status_code=500, content={"error": "Output file not found"})
 
+    print(f"/download/{output_file.name}")
     return{
         "filename": file.filename,
         "transcription_path": output_file.name,
@@ -94,8 +95,22 @@ def whisper_cli(
     model = "small",
     language = "hungarian",
     task = "transcribe",
-    output_format = "vtt"
+    output_format = "vtt",
+    device = "cpu"
 ):
+    """_summary_
+
+    Args:
+        file_path (str): _description_
+        model (str, optional): _description_. Defaults to "small".
+        language (str, optional): _description_. Defaults to "hungarian".
+        task (str, optional): _description_. Defaults to "transcribe".
+        output_format (str, optional): _description_. Defaults to "vtt".
+        device (str, optional): Sets the device which the model is loaded on to, eg: cuda. Defaults to "cpu".
+
+    Returns:
+        _type_: _description_
+    """
     command = [
         "whisper",
         file_path,
@@ -104,11 +119,8 @@ def whisper_cli(
         "--task", task,
         "--output_format", output_format,
         "--output_dir", str(OUTPUT_DIR),
+        "--device", device
     ]
     command_str = shlex.join(command)
     print(f"Running: {command_str}")
     return subprocess.run(command, capture_output=True, text=True)
-
-if __name__ == "__main__":
-    transcription = whisper_cli("uploads/abc123.mp3", language="Hungarian")
-    print(transcription)
