@@ -24,6 +24,7 @@ async def upload_audio(
     # Save uploaded file
     file_id = uuid.uuid4().hex
     audio_path = UPLOAD_DIR / f"{file_id}_{file.filename}"
+
     with open(audio_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
@@ -34,8 +35,8 @@ async def upload_audio(
 
     # Transcribe
     model = WhisperTranscriber(settings.model_size, language)
-    code, stdout, stderr = await model.whisper_cli(
-        str(audio_path), output_format=output_format, output_dir=str(OUTPUT_DIR)
+    code, _, _ = await model.whisper_cli(
+        audio_path, output_format=output_format, output_dir=OUTPUT_DIR
     )
 
     if code != 0:
@@ -43,6 +44,7 @@ async def upload_audio(
 
     # Find generated transcription file
     output_file = next(OUTPUT_DIR.glob(f"{audio_path.stem}*.{output_format}"), None)
+
     if not output_file:
         raise HTTPException(status_code=500, detail="Output file not found")
 
@@ -53,6 +55,8 @@ async def upload_audio(
 @router.get("/download/{filename}")
 async def download_transcription(filename: str):
     audio_path = OUTPUT_DIR / filename
+
     if not audio_path.exists():
         raise HTTPException(status_code=404, detail="File not found")
+
     return FileResponse(audio_path, filename=filename)

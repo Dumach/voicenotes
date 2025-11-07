@@ -1,5 +1,6 @@
 # backend/app/services/whisper_service.py
 import asyncio
+from pathlib import Path
 
 from app.core.config import get_settings
 from app.core.logger import logger
@@ -9,7 +10,7 @@ class WhisperTranscriber:
     def __init__(
         self,
         model_size: str = "small",
-        language="hu",
+        language: str = "hu",
     ):
         self.settings = get_settings()
         self.model_size = model_size
@@ -24,11 +25,11 @@ class WhisperTranscriber:
     # Transcribe from cli
     async def whisper_cli(
         self,
-        audio_path: str,
-        output_dir: str,
-        task="transcribe",
-        output_format="vtt",
-        device="cpu",
+        audio_path: Path,
+        output_dir: Path,
+        task: str = "transcribe",
+        output_format: str = "vtt",
+        device: str = "cpu",
     ):
         """_summary_
 
@@ -42,7 +43,7 @@ class WhisperTranscriber:
                 _type_: _description_
         """
 
-        command = [
+        command: list[str] = [
             "whisper",
             "--model",
             self.model_size,
@@ -56,7 +57,7 @@ class WhisperTranscriber:
             str(output_dir),
             "--device",
             device,
-            audio_path,
+            str(audio_path),
         ]
 
         logger.debug(f"Command: {' '.join(command)}")

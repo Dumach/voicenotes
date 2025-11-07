@@ -1,13 +1,14 @@
-from pathlib import Path
-
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.core.config import PROJECT_ROOT
+
 router = APIRouter()
 
 # Path to the built frontend files
-dist_path = Path(__file__).resolve().parent.parent.parent.parent / "frontend" / "dist"
+
+dist_path = PROJECT_ROOT / "frontend" / "dist"
 
 # Mount the dist directory at /notes
 router.mount("/notes", StaticFiles(directory=dist_path, html=True), name="notes")
