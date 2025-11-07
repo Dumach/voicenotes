@@ -3,7 +3,7 @@
 ## Frontend:
  - [x] Add option to show timestamps on transcription
  - [x] Add button to download as a text file
- - [ ] Add tailwind
+ - [x] Add tailwind
 
 ## Backend:
  - [x] Rewrite to use whisper with subshell 
