@@ -1,0 +1,32 @@
+import logging
+import sys
+from app.core.config import get_settings, PROJECT_ROOT
+from logging.handlers import RotatingFileHandler
+
+settings = get_settings()
+
+
+# Get logger
+logger = logging.getLogger()
+
+# Create formatter
+formatter = logging.Formatter(fmt="%(asctime)s - %(levelname)s - %(message)s")
+
+# Create handlers
+stream_handler = logging.StreamHandler(sys.stdout)
+file_handler = RotatingFileHandler(
+    PROJECT_ROOT / "backend" / "logs" / "app.log",
+    maxBytes=5 * 1024 * 1024,
+    backupCount=3,
+    encoding="utf-8",
+)
+
+# Set formatters
+stream_handler.setFormatter(formatter)
+file_handler.setFormatter(formatter)
+
+# Add handlers to the logger
+logger.handlers = [stream_handler, file_handler]
+
+# Set log-level
+logger.setLevel(logging.DEBUG if settings.debug else logging.INFO)

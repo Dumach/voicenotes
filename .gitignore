@@ -1,6 +1,8 @@
 # --------------- Custom ---------------
 .venv
 .env
+.ruff_cache
+*.log
 uploads
 transcriptions
 # --------------- Vue ---------------

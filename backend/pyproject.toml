@@ -9,7 +9,5 @@ dependencies = [
     "fastapi[standard]>=0.121.0",
     "openai-whisper>=20250625",
     "pydantic-settings>=2.11.0",
-    "python-dotenv>=1.2.1",
-    "pytz>=2025.2",
     "uvicorn>=0.38.0",
 ]

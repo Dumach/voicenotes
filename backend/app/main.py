@@ -13,30 +13,31 @@ from app.routers import audio_router, notes_router
 
 settings = get_settings()
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-	# initialize db
-	yield  # run app
-	# close connections
-	scheduler.shutdown()
-
 app = FastAPI(
-	debug=settings.debug,
-	docs_url="/docs" if settings.debug else None,
-	redoc_url="/redoc" if settings.debug else None,
-	openapi_url="/openapi.json" if settings.debug else None,
+    debug=settings.debug,
+    docs_url="/docs" if settings.debug else None,
+    redoc_url="/redoc" if settings.debug else None,
+    openapi_url="/openapi.json" if settings.debug else None,
 )
 
 app.add_middleware(
-	CORSMiddleware,
-	allow_origins=["*"],  # or ["http://127.0.0.1:5173"]
-	allow_credentials=False,
-	allow_methods=["*"],
-	allow_headers=["*"],
+    CORSMiddleware,
+    allow_origins=["*"],  # or ["http://127.0.0.1:5173"]
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
+
 app.include_router(notes_router.router)
 app.include_router(audio_router.router)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # initialize db
+    yield  # run app
+    # close connections
+    scheduler.shutdown()
 
 
 scheduler = BackgroundScheduler()
@@ -46,6 +47,6 @@ scheduler.start()
 
 
 if __name__ == "__main__":
-	import uvicorn
+    import uvicorn
 
-	uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=8000)

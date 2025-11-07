@@ -2,6 +2,7 @@
 import asyncio
 
 from app.core.config import get_settings
+from app.core.logger import logger
 
 
 class WhisperTranscriber:
@@ -57,8 +58,8 @@ class WhisperTranscriber:
             device,
             audio_path,
         ]
-        if self.settings.debug:
-            print(f"Command: {' '.join(command)}")
+
+        logger.debug(f"Command: {' '.join(command)}")
 
         process = await asyncio.create_subprocess_exec(
             *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
@@ -66,11 +67,10 @@ class WhisperTranscriber:
 
         stdout, stderr = await process.communicate()
 
-        if self.settings.debug:
-            print("Whisper exites with code", process.returncode)
-            if stdout:
-                print("[STDOUT]", stdout.decode())
-            if stdout:
-                print("[STDERR]", stderr.decode())
+        logger.debug(f"Whisper exites with code: {process.returncode}")
+        if stdout:
+            logger.debug("[STDOUT]", stdout.decode())
+        if stderr:
+            logger.error("[STDERR]", stderr.decode())
 
         return process.returncode, stdout.decode(), stderr.decode()

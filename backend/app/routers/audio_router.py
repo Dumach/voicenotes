@@ -10,11 +10,11 @@ from app.core.config import get_settings, Settings
 
 from app.services.whisper_service import WhisperTranscriber
 from app.core.config import UPLOAD_DIR, OUTPUT_DIR
+from app.core.logger import logger
 from app.models.audio_models import AudioResponse
 
 router = APIRouter()
 transcriber = WhisperTranscriber(model_size="small")
-
 
 
 @router.post("/upload-audio", response_model=AudioResponse)
@@ -30,7 +30,7 @@ async def upload_audio(
     with open(audio_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
-    print(f"Transcribing audio file: {audio_path.absolute()}")
+    logger.info(f"Transcribing audio file: {audio_path.absolute()}")
 
     # Choose output format
     output_format = "vtt" if include_timestamps else "txt"
@@ -39,7 +39,7 @@ async def upload_audio(
     model = WhisperTranscriber(settings.model_size, language)
     code, stdout, stderr = await model.whisper_cli(
         str(audio_path), output_format=output_format, output_dir=str(OUTPUT_DIR)
-    ) # pyright: ignore[reportCallIssue]
+    )
 
     if code != 0:
         raise HTTPException(status_code=500, detail="Error transcription failed")
@@ -49,7 +49,7 @@ async def upload_audio(
     if not output_file:
         raise HTTPException(status_code=500, detail="Output file not found")
 
-    print(f"/download/{output_file.name}")
+    logger.debug(f"/download/{output_file.name}")
     return AudioResponse(download_url=f"/download/{output_file.name}")
 
 

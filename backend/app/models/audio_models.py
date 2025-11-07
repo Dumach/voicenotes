@@ -2,11 +2,19 @@
 from pydantic import BaseModel, Field
 from typing import Optional
 
+
 class UploadAudioRequest(BaseModel):
-	"""Optional metadata sent with the audio upload."""
-	language: Optional[str] = Field("hu", description="Language code, e.g. 'en', 'hu', 'de'")
-	include_timestamps: Optional[bool] = Field(False, description="Include timestamps in transcription output")
+    """Optional metadata sent with the audio upload."""
+
+    language: Optional[str] = Field(
+        "hu", description="Language code, e.g. 'en', 'hu', 'de'"
+    )
+    include_timestamps: Optional[bool] = Field(
+        False, description="Include timestamps in transcription output"
+    )
+
 
 class AudioResponse(BaseModel):
-	"""Response returned after audio upload/transcription."""
-	download_url: str
+    """Response returned after audio upload/transcription."""
+
+    download_url: str
