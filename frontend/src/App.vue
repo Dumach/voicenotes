@@ -30,9 +30,9 @@
       <label class="flex items-center gap-2">
         <span class="text-lg">Nyelv:</span>
         <select v-model="language" class="border rounded-md px-2 py-1 text-gray-700 focus:ring-1 focus:ring-gray-400">
-          <option value="Hungarian">Magyar</option>
-          <option value="English">Angol</option>
-          <option value="German">Német</option>
+          <option value="hu">Magyar</option>
+          <option value="en">Angol</option>
+          <option value="de">Német</option>
         </select>
       </label>
 
@@ -65,7 +65,7 @@
 import { ref } from "vue";
 
 const selectedFile = ref(null);
-const language = ref("Hungarian");
+const language = ref("hu");
 const includeTimestamps = ref(true);
 const isUploading = ref(false);
 const downloadUrl = ref("");

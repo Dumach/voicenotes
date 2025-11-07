@@ -4,20 +4,24 @@ import uuid
 
 from fastapi.responses import FileResponse
 
+from typing import Annotated
+from fastapi import Depends
+from app.core.config import get_settings, Settings
+
 from app.services.whisper_service import WhisperTranscriber
-from app.core.config import UPLOAD_DIR, OUTPUT_DIR, MODEL_SIZE
+from app.core.config import UPLOAD_DIR, OUTPUT_DIR
+from app.models.audio_models import AudioResponse
 
 router = APIRouter()
 transcriber = WhisperTranscriber(model_size="small")
 
 
-@router.post(
-    "/upload-audio",
-    summary="Upload and transcribe an audio file",
-)
+
+@router.post("/upload-audio", response_model=AudioResponse)
 async def upload_audio(
+    settings: Annotated[Settings, Depends(get_settings)],
     file: UploadFile = File(...),
-    language: str = Form("Hungarian"),
+    language: str = Form("en"),
     include_timestamps: bool = Form(False),
 ):
     # Save uploaded file
@@ -32,10 +36,10 @@ async def upload_audio(
     output_format = "vtt" if include_timestamps else "txt"
 
     # Transcribe
-    model = WhisperTranscriber(MODEL_SIZE, language)
+    model = WhisperTranscriber(settings.model_size, language)
     code, stdout, stderr = await model.whisper_cli(
         str(audio_path), output_format=output_format, output_dir=str(OUTPUT_DIR)
-    )
+    ) # pyright: ignore[reportCallIssue]
 
     if code != 0:
         raise HTTPException(status_code=500, detail="Error transcription failed")
@@ -46,11 +50,7 @@ async def upload_audio(
         raise HTTPException(status_code=500, detail="Output file not found")
 
     print(f"/download/{output_file.name}")
-    return {
-        "filename": file.filename,
-        "transcription_path": output_file.name,
-        "download_url": f"/download/{output_file.name}",
-    }
+    return AudioResponse(download_url=f"/download/{output_file.name}")
 
 
 @router.get("/download/{filename}")

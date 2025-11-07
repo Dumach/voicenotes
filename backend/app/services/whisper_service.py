@@ -1,10 +1,16 @@
 # backend/app/services/whisper_service.py
 import asyncio
-from app.core.config import DEBUG
+
+from app.core.config import get_settings
 
 
 class WhisperTranscriber:
-    def __init__(self, model_size: str = "small", language="Hungarian"):
+    def __init__(
+        self,
+        model_size: str = "small",
+        language="hu",
+    ):
+        self.settings = get_settings()
         self.model_size = model_size
         self.language = language
 
@@ -34,6 +40,7 @@ class WhisperTranscriber:
         Returns:
                 _type_: _description_
         """
+
         command = [
             "whisper",
             "--model",
@@ -50,7 +57,7 @@ class WhisperTranscriber:
             device,
             audio_path,
         ]
-        if DEBUG:
+        if self.settings.debug:
             print(f"Command: {' '.join(command)}")
 
         process = await asyncio.create_subprocess_exec(
@@ -59,7 +66,7 @@ class WhisperTranscriber:
 
         stdout, stderr = await process.communicate()
 
-        if DEBUG:
+        if self.settings.debug:
             print("Whisper exites with code", process.returncode)
             if stdout:
                 print("[STDOUT]", stdout.decode())
