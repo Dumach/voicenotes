@@ -10,16 +10,6 @@ import uuid
 import os
 from dotenv import load_dotenv
 
-app = FastAPI()
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # or ["http://127.0.0.1:5173"]
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 BASE_DIR = Path(__file__).resolve().parent
 UPLOAD_DIR = BASE_DIR / "uploads"
 OUTPUT_DIR = BASE_DIR / "transcriptions"
@@ -31,6 +21,16 @@ load_dotenv(BASE_DIR.parent / ".env")
 MODEL_SIZE: str = os.getenv("MODEL_SIZE") or "small"
 DEVICE: str = os.getenv("DEVICE") or "cpu"
 DEBUG: bool = True if os.getenv("DEBUG") == "True" else False
+
+app = FastAPI(debug=DEBUG)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # or ["http://127.0.0.1:5173"]
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Path to the built frontend files
 dist_path = Path(__file__).resolve().parent.parent / "frontend" / "dist"
@@ -67,7 +67,8 @@ async def upload_audio(
 
     # Transcribe
     result = whisper_cli(
-        str(file_path), model=MODEL_SIZE, language=language, output_format=output_format
+        str(file_path), model=MODEL_SIZE, language=language,
+        output_format=output_format, device=DEVICE
     )
 
     if result.returncode != 0:
@@ -117,7 +118,7 @@ def whisper_cli(
         _type_: _description_
     """
     command = [
-        "whisper",
+        ".venv/bin/whisper",
         file_path,
         "--model", model,
         "--language", language,
