@@ -1,5 +1,6 @@
 from app.core.config import UPLOAD_DIR, OUTPUT_DIR
 
+
 def clear_uploads_job():
     print(f"Running job: {clear_uploads_job.__name__} Clearing uploads")
     rmfiles(str(UPLOAD_DIR))

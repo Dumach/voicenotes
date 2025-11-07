@@ -1,18 +1,14 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
-import shutil
-import subprocess
-import shlex
-import uuid
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 
 from app.jobs.jobs import clear_uploads_job
-from app.core.config import DEBUG, UPLOAD_DIR, OUTPUT_DIR, MODEL_SIZE, DEVICE
+from app.core.config import DEBUG
 from app.routers import audio_router
 
 app = FastAPI(debug=DEBUG)
@@ -31,6 +27,7 @@ scheduler = BackgroundScheduler()
 trigger = CronTrigger(hour=22, minute=30)
 scheduler.add_job(clear_uploads_job, trigger)
 scheduler.start()
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

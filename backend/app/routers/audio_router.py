@@ -1,11 +1,9 @@
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
-from pathlib import Path
 import shutil
 import uuid
 
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import FileResponse
 
-from app.models.audio_models import AudioTranscriptionResponse
 from app.services.whisper_service import WhisperTranscriber
 from app.core.config import UPLOAD_DIR, OUTPUT_DIR, MODEL_SIZE
 
@@ -35,11 +33,11 @@ async def upload_audio(
 
     # Transcribe
     model = WhisperTranscriber(MODEL_SIZE, language)
-    result = model.whisper_cli(
+    code, stdout, stderr = await model.whisper_cli(
         str(audio_path), output_format=output_format, output_dir=str(OUTPUT_DIR)
     )
 
-    if result.returncode != 0:
+    if code != 0:
         raise HTTPException(status_code=500, detail="Error transcription failed")
 
     # Find generated transcription file
