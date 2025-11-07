@@ -1,5 +1,6 @@
 # --------------- Custom ---------------
 .venv
+.env
 backend/uploads
 backend/transcriptions
 # --------------- Vue ---------------

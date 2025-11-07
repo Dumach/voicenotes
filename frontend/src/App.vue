@@ -101,16 +101,17 @@ async function uploadFile() {
     formData.append("language", language.value);
     formData.append("include_timestamps", includeTimestamps.value);
 
-    const res = await fetch("http://127.0.0.1:8000/upload-audio", {
+    const res = await fetch("/upload-audio", {
       method: "POST",
       body: formData,
     });
 
     const data = await res.json();
     if (res.ok && data.download_url) {
-      downloadUrl.value = `http://127.0.0.1:8000${data.download_url}`;
+      downloadUrl.value = `${data.download_url}`;
     } else {
-      throw new Error(data.error || "Transzkripció sikertelen");
+      console.log(data.detail)
+      throw new Error(data.detail || "Transzkripció sikertelen");
     }
   } catch (err) {
     error.value = err.message;
