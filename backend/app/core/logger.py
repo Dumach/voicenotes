@@ -1,7 +1,8 @@
 import logging
 import sys
-from app.core.config import get_settings, PROJECT_ROOT
 from logging.handlers import RotatingFileHandler
+
+from app.core.config import PROJECT_ROOT, get_settings
 
 settings = get_settings()
 

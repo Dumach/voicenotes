@@ -1,6 +1,7 @@
 # app/models/audio_models.py
-from pydantic import BaseModel, Field
 from typing import Optional
+
+from pydantic import BaseModel, Field
 
 
 class UploadAudioRequest(BaseModel):

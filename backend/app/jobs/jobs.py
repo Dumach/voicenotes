@@ -1,4 +1,4 @@
-from app.core.config import UPLOAD_DIR, OUTPUT_DIR
+from app.core.config import OUTPUT_DIR, UPLOAD_DIR
 from app.core.logger import logger
 
 

@@ -1,17 +1,14 @@
-from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 import shutil
 import uuid
+from typing import Annotated
 
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
-from typing import Annotated
-from fastapi import Depends
-from app.core.config import get_settings, Settings
-
-from app.services.whisper_service import WhisperTranscriber
-from app.core.config import UPLOAD_DIR, OUTPUT_DIR
+from app.core.config import OUTPUT_DIR, UPLOAD_DIR, Settings, get_settings
 from app.core.logger import logger
 from app.models.audio_models import AudioResponse
+from app.services.whisper_service import WhisperTranscriber
 
 router = APIRouter()
 transcriber = WhisperTranscriber(model_size="small")

@@ -1,8 +1,8 @@
-from fastapi import HTTPException, APIRouter
-from fastapi.responses import FileResponse
-
-from fastapi.staticfiles import StaticFiles
 from pathlib import Path
+
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 router = APIRouter()
 
