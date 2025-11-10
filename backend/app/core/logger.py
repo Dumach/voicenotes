@@ -17,8 +17,8 @@ formatter = logging.Formatter(fmt="%(asctime)s - %(levelname)s - %(message)s")
 stream_handler = logging.StreamHandler(sys.stdout)
 file_handler = RotatingFileHandler(
     PROJECT_ROOT / "backend" / "logs" / "app.log",
-    maxBytes=5 * 1024 * 1024,
-    backupCount=3,
+    maxBytes=1024 * 1024,
+    backupCount=5,
     encoding="utf-8",
 )
 
