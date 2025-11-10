@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [vue(), tailwindcss(),],
-  base: '/notes/', // VERY important!
+  // base: '/notes/', // VERY important!
   build: {
     outDir: 'dist',
   },

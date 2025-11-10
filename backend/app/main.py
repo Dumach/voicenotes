@@ -4,10 +4,11 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
-from app.core.config import get_settings
+from app.core.config import get_settings, PROJECT_ROOT
 from app.jobs.jobs import clear_uploads_job
-from app.routers import audio_router, notes_router
+from app.routers import audio_router
 
 settings = get_settings()
 
@@ -26,9 +27,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(notes_router.router)
+# app.include_router(notes_router.router)
 app.include_router(audio_router.router)
 
+app.mount("/", StaticFiles(directory=PROJECT_ROOT / "frontend" / "dist", html=True))
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
