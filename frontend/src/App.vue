@@ -101,7 +101,7 @@ async function uploadFile() {
     formData.append("language", language.value);
     formData.append("include_timestamps", includeTimestamps.value);
 
-    const res = await fetch("/upload-audio", {
+    const res = await fetch("/api/upload-audio", {
       method: "POST",
       body: formData,
     });

@@ -12,7 +12,16 @@ from app.routers import audio_router
 
 settings = get_settings()
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # initialize db
+    yield  # run app
+    # close connections
+    scheduler.shutdown()
+
+
 app = FastAPI(
+    lifespan=lifespan,
     debug=settings.debug,
     docs_url="/docs" if settings.debug else None,
     redoc_url="/redoc" if settings.debug else None,
@@ -31,14 +40,6 @@ app.add_middleware(
 app.include_router(audio_router.router)
 
 app.mount("/", StaticFiles(directory=PROJECT_ROOT / "frontend" / "dist", html=True))
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # initialize db
-    yield  # run app
-    # close connections
-    scheduler.shutdown()
-
 
 scheduler = BackgroundScheduler()
 trigger = CronTrigger(hour=22, minute=30)

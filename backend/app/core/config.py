@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     model_size: str
     device: str
     debug: bool
+    database_url: str="sqlite:///voicenotes.db"
 
     model_config = SettingsConfigDict(env_file=f"{PROJECT_ROOT}/.env")
 
