@@ -5,13 +5,13 @@ from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
-BASE_DIR = PROJECT_ROOT / "backend" / "app"
+BASE_DIR = PROJECT_ROOT / "backend"
 
+APP_DIR = PROJECT_ROOT / "backend" / "app"
 UPLOAD_DIR = BASE_DIR / "uploads"
 OUTPUT_DIR = BASE_DIR / "transcriptions"
 UPLOAD_DIR.mkdir(exist_ok=True)
 OUTPUT_DIR.mkdir(exist_ok=True)
-
 
 class Settings(BaseSettings):
     model_size: str

@@ -27,7 +27,8 @@ stream_handler.setFormatter(formatter)
 file_handler.setFormatter(formatter)
 
 # Add handlers to the logger
-logger.handlers = [stream_handler, file_handler]
+# logger.handlers = [stream_handler, file_handler]
+logger.handlers = [file_handler]
 
 # Set log-level
 logger.setLevel(logging.DEBUG if settings.debug else logging.INFO)

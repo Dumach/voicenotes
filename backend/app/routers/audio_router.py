@@ -10,7 +10,7 @@ from app.core.logger import logger
 from app.models.audio_models import AudioResponse
 from app.services.whisper_service import WhisperTranscriber
 
-router = APIRouter()
+router = APIRouter(prefix="/api", tags=["audio"])
 transcriber = WhisperTranscriber(model_size="small")
 
 
