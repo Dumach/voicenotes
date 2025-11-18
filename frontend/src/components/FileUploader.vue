@@ -1,11 +1,11 @@
 <template>
   <div
     class="relative w-80 h-40 border-2 border-dashed border-gray-400 rounded-xl flex flex-col items-center justify-center bg-white hover:border-gray-600 transition cursor-pointer"
+    :class="{ 'border-gray-700 bg-gray-50': dragging }"
     @dragover.prevent="dragging = true"
     @dragleave.prevent="dragging = false"
     @drop.prevent="handleDrop"
     @click="openFilePicker"
-    :class="{ 'border-gray-700 bg-gray-50': dragging }"
   >
     <div class="text-center">
       <svg
@@ -33,7 +33,7 @@
       accept="audio/*"
       class="hidden"
       @change="onFileChange"
-    />
+    >
   </div>
 </template>
 

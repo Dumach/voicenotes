@@ -1,6 +1,9 @@
 <template>
   <AppLayout>
-    <router-view class="grow" v-slot="{ Component }">
+    <router-view
+      v-slot="{ Component }"
+      class="grow"
+    >
       <transition
         name="fade"
         mode="out-in"

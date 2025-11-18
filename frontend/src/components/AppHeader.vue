@@ -3,7 +3,7 @@
     <router-link
       class="p-2"
       exact-active-class="border-b-2 border-blue-700"
-      :to="{name: 'home'}"
+      :to="{ name: 'home' }"
     >
       VoiceNotes
     </router-link>
@@ -11,15 +11,17 @@
     <router-link
       class="p-2"
       exact-active-class="border-b-2 border-blue-700"
-      :to="{name: 'transcription'}"
-      >Transcriptions</router-link
+      :to="{ name: 'transcription' }"
     >
+      Transcriptions
+    </router-link>
     <router-link
       class="p-2"
       exact-active-class="border-b-2 border-blue-700"
-      :to="{name: 'audio'}"
-      >Audios</router-link
+      :to="{ name: 'audio' }"
     >
+      Audios
+    </router-link>
   </nav>
 </template>
 

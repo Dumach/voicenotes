@@ -1,7 +1,11 @@
 <template>
   <div class="m-auto flex flex-col items-center">
-    <h1 class="text-4xl font-semibold mb-1">Hang → Jegyzet átalakítás</h1>
-    <p class="text-lg italic text-gray-500 mb-6">Alfa verzió</p>
+    <h1 class="text-4xl font-semibold mb-1">
+      Hang → Jegyzet átalakítás
+    </h1>
+    <p class="text-lg italic text-gray-500 mb-6">
+      Alfa verzió
+    </p>
     <!-- Drag & Drop Zone -->
     <FileUploader @file-selected="handleFile" />
     <!-- Options -->
@@ -19,42 +23,47 @@
       </label>
       <label class="flex items-center gap-2">
         <input
-          type="checkbox"
           v-model="includeTimestamps"
+          type="checkbox"
           class="w-4 h-4 text-black border-gray-400 rounded focus:ring-gray-500"
-        />
+        >
         Időbélyegek is benne legyenek?
       </label>
     </div>
     <!-- Upload Button -->
     <button
-      @click="uploadFile"
       :disabled="!selectedFile || isUploading"
       class="mt-6 block px-6 py-2 text-gray-100 font-semibold rounded-sm bg-blue-600 hover:bg-blue-700 hover:cursor-pointer transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-blue-600"
+      @click="uploadFile"
     >
       {{ isUploading ? 'Feldolgozás...' : 'Feltölt' }}
     </button>
     <!-- Result / Error -->
-    <div v-if="downloadUrl" class="mt-4 text-center">
-      <h3 class="text-lg font-semibold mb-1">Transzkripció készen!</h3>
-      <a :href="downloadUrl" target="_blank" class="text-blue-600 underline"
-        >Letöltés</a
-      >
+    <div
+      v-if="downloadUrl"
+      class="mt-4 text-center"
+    >
+      <h3 class="text-lg font-semibold mb-1">
+        Transzkripció készen!
+      </h3>
+      <a
+        :href="downloadUrl"
+        target="_blank"
+        class="text-blue-600 underline"
+      >Letöltés</a>
     </div>
-    <p v-if="error" class="text-red-600 mt-2">{{ error }}</p>
+    <p
+      v-if="error"
+      class="text-red-600 mt-2"
+    >
+      {{ error }}
+    </p>
   </div>
 </template>
 
 <script setup>
   import { ref, computed } from 'vue';
   import FileUploader from '../components/FileUploader.vue';
-
-  // const isDisabled = computed(() => !selectedFile || isUploading);
-
-  // const buttonClasses = computed(() => ({
-  //   'hover:bg-blue-700': !isDisabled.value, // only hover when enabled
-  //   'opacity-50 cursor-not-allowed': isDisabled.value, // disabled look
-  // }));
 
   const selectedFile = ref(null);
   const language = ref('hu');
