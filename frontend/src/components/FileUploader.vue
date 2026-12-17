@@ -24,13 +24,13 @@
       </svg>
       <p class="text-sm font-medium">
         <span v-if="selectedFile">{{ selectedFile.name }}</span>
-        <span v-else>Válasszon ki vagy húzzon ide egy fájlt</span>
+        <span v-else>Válasszon ki vagy húzzon ide egy hang- vagy videófájlt</span>
       </p>
     </div>
     <input
       ref="fileInput"
       type="file"
-      accept="audio/*"
+      accept="audio/*,video/*"
       class="hidden"
       @change="onFileChange"
     >
