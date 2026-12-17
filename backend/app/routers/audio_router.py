@@ -6,12 +6,9 @@ from typing import Annotated
 import av
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
-from sqlmodel import Session, select
 
 from app.core.config import OUTPUT_DIR, UPLOAD_DIR, Settings, get_settings
-from app.core.db import get_session
 from app.core.logger import logger
-from app.models.audio_model import Audio, AudioUpdate
 from app.schemas.audio_schema import AudioResponse
 from app.services.whisper_service import WhisperTranscriber
 
@@ -41,69 +38,9 @@ def _validate_media(audio_path: Path) -> None:
         )
 
 
-@router.get("/audios", response_model=list[Audio])
-async def list_audios(
-    session: Annotated[Session, Depends(get_session)], offset: int = 0, limit: int = 20
-):
-    return session.exec(select(Audio).offset(offset).limit(limit)).all()
-
-
-@router.get("/audio/{audio_id}", response_model=Audio)
-async def get_audio(
-    session: Annotated[Session, Depends(get_session)], audio_id: uuid.UUID
-):
-    audio = session.get(Audio, audio_id)
-    if not audio:
-        raise HTTPException(status_code=404, detail="Audio not found")
-    return audio
-
-
-@router.patch("/audio/{audio_id}", response_model=Audio)
-async def update_audio(
-    session: Annotated[Session, Depends(get_session)],
-    audio_id: uuid.UUID,
-    audio: AudioUpdate,
-):
-    db_audio = session.get(Audio, audio_id)
-    if not db_audio:
-        raise HTTPException(status_code=404, detail="Audio not found")
-    audio_data = audio.model_dump(exclude_unset=True)
-    db_audio.sqlmodel_update(audio_data)
-    session.add(db_audio)
-    session.commit()
-    session.refresh(db_audio)
-    return db_audio
-
-
-@router.delete("/audios/{audio_id}")
-def delete_audio(
-    session: Annotated[Session, Depends(get_session)], audio_id: uuid.UUID
-):
-    audio = session.get(Audio, audio_id)
-    if not audio:
-        raise HTTPException(status_code=404, detail="Audio not found")
-
-    session.delete(audio)
-    session.commit()
-
-    # Remove the uploaded audio and its transcription from disk (best-effort;
-    # the cleanup job is the safety net if this fails).
-    paths = [UPLOAD_DIR / f"{audio.id}_{audio.filename}"]
-    if audio.transcription_filename:
-        paths.append(OUTPUT_DIR / audio.transcription_filename)
-    for path in paths:
-        try:
-            path.unlink(missing_ok=True)
-        except OSError as e:
-            logger.error(f"Error deleting {path}: {e}")
-
-    return {"ok": True}
-
-
 @router.post("/audios", response_model=AudioResponse)
 async def create_audio(
     settings: Annotated[Settings, Depends(get_settings)],
-    session: Annotated[Session, Depends(get_session)],
     file: UploadFile = File(...),
     language: str = Form("hu"),
     include_timestamps: bool = Form(False),
@@ -125,17 +62,6 @@ async def create_audio(
     # Validate the media before spending GPU time on it
     _validate_media(audio_path)
 
-    # Save to db
-    audio = Audio(
-        id=audio_id,
-        filename=safe_name,
-        language=language,
-        include_timestamps=include_timestamps,
-    )
-    session.add(audio)
-    session.commit()
-    session.refresh(audio)
-
     # Do transcription
     logger.info(f"Transcribing audio file: {audio_path.absolute()}")
 
@@ -153,14 +79,9 @@ async def create_audio(
     if not output_file.exists():
         raise HTTPException(status_code=500, detail="Output file not found")
 
-    audio.transcription_filename = output_file.name
-    session.add(audio)
-    session.commit()
-    session.refresh(audio)
-
     logger.debug(f"Download path is: /api/v1/download/{output_file.name}")
     return AudioResponse(
-        audio_id=audio.id, download_url=f"/api/v1/download/{output_file.name}"
+        audio_id=audio_id, download_url=f"/api/v1/download/{output_file.name}"
     )
 
 

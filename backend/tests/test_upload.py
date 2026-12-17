@@ -13,7 +13,7 @@ def test_upload_valid_audio(client, isolated_dirs, mock_whisper, audio_bytes):
     assert response.status_code == 200
     body = response.json()
     assert body["download_url"].startswith("/api/v1/download/")
-    # the response carries the id of the created database row
+    # the response carries the id of the saved upload
     assert uuid.UUID(body["audio_id"])
 
     saved = list(uploads.iterdir())
@@ -26,7 +26,7 @@ def test_upload_valid_audio(client, isolated_dirs, mock_whisper, audio_bytes):
     assert mock_whisper[0]["output_format"] == "vtt"
 
 
-def test_upload_stores_transcription_filename(
+def test_upload_writes_transcription_file(
     client, isolated_dirs, mock_whisper, audio_bytes
 ):
     _, transcriptions = isolated_dirs
@@ -37,10 +37,9 @@ def test_upload_stores_transcription_filename(
     )
     assert response.status_code == 200
 
-    audio_id = response.json()["audio_id"]
-    fetched = client.get(f"/api/v1/audio/{audio_id}").json()
-    assert fetched["transcription_filename"].endswith(".txt")
-    assert (transcriptions / fetched["transcription_filename"]).exists()
+    download_name = response.json()["download_url"].rsplit("/", 1)[-1]
+    assert download_name.endswith(".txt")
+    assert (transcriptions / download_name).exists()
 
 
 def test_upload_sanitizes_traversal_filename(
