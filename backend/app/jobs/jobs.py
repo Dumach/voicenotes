@@ -1,22 +1,15 @@
 import os
 import time
-from datetime import datetime, timedelta
 from pathlib import Path
 
-from sqlmodel import Session, select
-
-from app.core import db
 from app.core.config import OUTPUT_DIR, UPLOAD_DIR, get_settings
 from app.core.logger import logger
-from app.models.audio_model import Audio
 
 
 def prune_old_files_job():
-    """Prune uploaded audio, transcriptions and their database rows.
+    """Prune uploaded audio and transcriptions.
 
-    Files older than the configured ``max_age_days`` are deleted from disk,
-    and matching rows are removed from the database so the audio list stays
-    consistent with what is actually downloadable.
+    Files older than the configured ``max_age_days`` are deleted from disk.
     """
     settings = get_settings()
     max_age_days = settings.max_age_days
@@ -25,7 +18,6 @@ def prune_old_files_job():
     )
     rm_old_files(UPLOAD_DIR, max_age_days)
     rm_old_files(OUTPUT_DIR, max_age_days)
-    prune_old_db_rows(max_age_days)
 
 
 def rm_old_files(directory: Path, max_age_days: int):
@@ -45,15 +37,3 @@ def rm_old_files(directory: Path, max_age_days: int):
                 os.unlink(file_path)
         except OSError as e:
             logger.error(f"Error deleting {file_path}: {e}")
-
-
-def prune_old_db_rows(max_age_days: int):
-    """Delete database rows older than the cutoff."""
-    cutoff = datetime.now() - timedelta(days=max_age_days)
-    with Session(db.engine) as session:
-        old_audios = session.exec(select(Audio).where(Audio.created_at < cutoff)).all()
-        for audio in old_audios:
-            session.delete(audio)
-        if old_audios:
-            session.commit()
-            logger.info(f"Pruned {len(old_audios)} old audio rows from the database")

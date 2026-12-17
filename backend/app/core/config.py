@@ -20,10 +20,6 @@ class Settings(BaseSettings):
     device: str = "cuda"
     compute_type: str = "int8_float16"
     debug: bool = False
-    # Absolute so the file location does not depend on the working directory:
-    # alembic is run from app/ while the service runs from backend/, and a
-    # relative sqlite path would resolve to two different files.
-    database_url: str = f"sqlite:///{BASE_DIR / 'voicenotes.db'}"
     # Uploaded audio and transcriptions are kept for this many days; the
     # scheduled cleanup job prunes older files.
     max_age_days: int = 7

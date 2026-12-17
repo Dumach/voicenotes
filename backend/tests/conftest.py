@@ -6,10 +6,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlmodel import Session, SQLModel, create_engine
 
-from app.core import db
-from app.core.db import get_session
 from app.jobs import jobs
 from app.main import app
 from app.routers import audio_router
@@ -30,30 +27,7 @@ def isolated_dirs(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def test_engine(tmp_path, monkeypatch):
-    """A fresh SQLite database for every test, also used by the cleanup job."""
-    engine = create_engine(f"sqlite:///{tmp_path / 'test.db'}")
-    SQLModel.metadata.create_all(engine)
-    monkeypatch.setattr(db, "engine", engine)
-    yield engine
-    engine.dispose()
-
-
-@pytest.fixture
-def overrides(isolated_dirs, test_engine):
-    """Route every dependency on the database session to the test engine."""
-
-    def override_get_session():
-        with Session(test_engine) as session:
-            yield session
-
-    app.dependency_overrides[get_session] = override_get_session
-    yield
-    app.dependency_overrides.clear()
-
-
-@pytest.fixture
-def client(overrides):
+def client(isolated_dirs):
     # No context manager: the lifespan scheduler is not needed for endpoint
     # tests and would accumulate jobs across TestClient instances.
     return TestClient(app)

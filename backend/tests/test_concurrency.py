@@ -68,7 +68,7 @@ def _post_two_uploads(audio_bytes):
 
 
 def test_concurrent_transcriptions_are_serialized(
-    overrides, isolated_dirs, overlap_tracker, audio_bytes
+    isolated_dirs, overlap_tracker, audio_bytes
 ):
     first, second = _post_two_uploads(audio_bytes)
     assert first.status_code == 200
@@ -79,7 +79,7 @@ def test_concurrent_transcriptions_are_serialized(
 
 
 def test_without_semaphore_transcriptions_overlap(
-    overrides, isolated_dirs, overlap_tracker, audio_bytes, monkeypatch
+    isolated_dirs, overlap_tracker, audio_bytes, monkeypatch
 ):
     # Control: with the semaphore relaxed, the same two requests do overlap.
     # This proves the previous test isn't passing merely because the requests

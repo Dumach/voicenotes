@@ -2,13 +2,9 @@
 
 import os
 import time
-from datetime import datetime, timedelta
 from types import SimpleNamespace
 
-from sqlmodel import Session, select
-
 from app.jobs import jobs
-from app.models.audio_model import Audio
 
 
 def _age(path, days):
@@ -52,9 +48,7 @@ def test_rm_old_files_keeps_files_at_the_boundary(isolated_dirs):
     assert fresh_upload.exists()
 
 
-def test_prune_job_removes_old_files_and_db_rows(
-    isolated_dirs, test_engine, monkeypatch
-):
+def test_prune_job_removes_old_files(isolated_dirs, monkeypatch):
     uploads, _ = isolated_dirs
     monkeypatch.setattr(jobs, "get_settings", lambda: SimpleNamespace(max_age_days=7))
 
@@ -64,26 +58,13 @@ def test_prune_job_removes_old_files_and_db_rows(
     new_upload = uploads / "new.webm"
     new_upload.write_bytes(b"x")
 
-    old_time = datetime.now() - timedelta(days=8)
-    with Session(test_engine) as session:
-        old_audio = Audio(filename="old.mp3", created_at=old_time)
-        new_audio = Audio(filename="new.mp3")
-        session.add(old_audio)
-        session.add(new_audio)
-        session.commit()
-        new_id = new_audio.id
-
     jobs.prune_old_files_job()
 
     assert not old_upload.exists()
     assert new_upload.exists()
 
-    with Session(test_engine) as session:
-        remaining = {audio.id for audio in session.exec(select(Audio)).all()}
-    assert remaining == {new_id}
 
-
-def test_prune_job_uses_configured_max_age(isolated_dirs, test_engine, monkeypatch):
+def test_prune_job_uses_configured_max_age(isolated_dirs, monkeypatch):
     uploads, _ = isolated_dirs
     monkeypatch.setattr(jobs, "get_settings", lambda: SimpleNamespace(max_age_days=30))
 

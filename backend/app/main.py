@@ -7,7 +7,6 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import PROJECT_ROOT, get_settings
 from app.core.logger import logger
-from app.core.migrations import run_migrations
 from app.jobs.jobs import prune_old_files_job
 from app.routers import audio_router
 
@@ -19,9 +18,6 @@ scheduler = BackgroundScheduler()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Starting up...")
-    logger.info("Running alembic upgrade head...")
-    run_migrations()
-    logger.info("Migrations finished")
     scheduler.add_job(prune_old_files_job, CronTrigger(hour=22, minute=30))
     scheduler.start()
     try:
