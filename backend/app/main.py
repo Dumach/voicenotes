@@ -4,7 +4,6 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 
 from app.core.config import PROJECT_ROOT, get_settings
 from app.core.logger import logger
@@ -49,11 +48,13 @@ app.add_middleware(
 
 app.include_router(audio_router.router)
 
-# Serve the built frontend; skip the mount when the frontend has not been
-# built yet so the API still starts (and tests do not fail).
+# Serve the built frontend as low-priority routes with SPA fallback, so
+# client-side routes (e.g. /audio) fall back to index.html. Skip when the
+# frontend has not been built yet so the API still starts (and tests do
+# not fail).
 dist_path = PROJECT_ROOT / "frontend" / "dist"
 if dist_path.exists():
-    app.mount("/", StaticFiles(directory=dist_path, html=True))
+    app.frontend("/", directory=dist_path)
 else:
     logger.warning(f"Frontend build not found at {dist_path}; run 'npm run build'")
 
