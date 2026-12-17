@@ -1,4 +1,4 @@
-"""Tests for POST /api/v1/audios: filename sanitization and media validation."""
+"""Tests for POST /api/v1/audio: filename sanitization and media validation."""
 
 import uuid
 
@@ -6,7 +6,7 @@ import uuid
 def test_upload_valid_audio(client, isolated_dirs, mock_whisper, audio_bytes):
     uploads, transcriptions = isolated_dirs
     response = client.post(
-        "/api/v1/audios",
+        "/api/v1/audio",
         files={"file": ("meeting.mp3", audio_bytes, "audio/mpeg")},
         data={"language": "hu", "include_timestamps": "true"},
     )
@@ -31,7 +31,7 @@ def test_upload_writes_transcription_file(
 ):
     _, transcriptions = isolated_dirs
     response = client.post(
-        "/api/v1/audios",
+        "/api/v1/audio",
         files={"file": ("meeting.mp3", audio_bytes, "audio/mpeg")},
         data={"language": "hu", "include_timestamps": "false"},
     )
@@ -47,7 +47,7 @@ def test_upload_sanitizes_traversal_filename(
 ):
     uploads, _ = isolated_dirs
     response = client.post(
-        "/api/v1/audios",
+        "/api/v1/audio",
         files={"file": ("../../evil.mp3", audio_bytes, "audio/mpeg")},
         data={"language": "hu", "include_timestamps": "false"},
     )
@@ -65,7 +65,7 @@ def test_upload_rejects_filename_without_basename(
 ):
     # "/" has no basename, so the sanitization guard must reject it
     response = client.post(
-        "/api/v1/audios",
+        "/api/v1/audio",
         files={"file": ("/", audio_bytes, "audio/mpeg")},
         data={"language": "hu", "include_timestamps": "false"},
     )
@@ -76,7 +76,7 @@ def test_upload_rejects_filename_without_basename(
 def test_upload_rejects_unreadable_file(client, isolated_dirs, mock_whisper):
     uploads, _ = isolated_dirs
     response = client.post(
-        "/api/v1/audios",
+        "/api/v1/audio",
         files={"file": ("notes.txt", b"just some text, not media", "text/plain")},
         data={"language": "hu", "include_timestamps": "false"},
     )
@@ -92,7 +92,7 @@ def test_upload_rejects_video_without_audio(
 ):
     uploads, _ = isolated_dirs
     response = client.post(
-        "/api/v1/audios",
+        "/api/v1/audio",
         files={"file": ("videoonly.webm", video_only_bytes, "video/webm")},
         data={"language": "hu", "include_timestamps": "false"},
     )

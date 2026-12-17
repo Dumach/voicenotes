@@ -44,10 +44,6 @@ app.add_middleware(
 
 app.include_router(audio_router.router)
 
-# Serve the built frontend as low-priority routes with SPA fallback, so
-# client-side routes (e.g. /audio) fall back to index.html. Skip when the
-# frontend has not been built yet so the API still starts (and tests do
-# not fail).
 dist_path = PROJECT_ROOT / "frontend" / "dist"
 if dist_path.exists():
     app.frontend("/", directory=dist_path)

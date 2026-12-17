@@ -38,7 +38,7 @@ def _validate_media(audio_path: Path) -> None:
         )
 
 
-@router.post("/audios", response_model=AudioResponse)
+@router.post("/audio", response_model=AudioResponse)
 async def create_audio(
     settings: Annotated[Settings, Depends(get_settings)],
     file: UploadFile = File(...),

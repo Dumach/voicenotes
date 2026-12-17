@@ -53,12 +53,12 @@ def _post_two_uploads(audio_bytes):
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
             return await asyncio.gather(
                 ac.post(
-                    "/api/v1/audios",
+                    "/api/v1/audio",
                     files={"file": ("a.mp3", audio_bytes, "audio/mpeg")},
                     data=FORM_DATA,
                 ),
                 ac.post(
-                    "/api/v1/audios",
+                    "/api/v1/audio",
                     files={"file": ("b.mp3", audio_bytes, "audio/mpeg")},
                     data=FORM_DATA,
                 ),

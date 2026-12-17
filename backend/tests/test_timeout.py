@@ -11,7 +11,7 @@ FORM_DATA = {"language": "hu", "include_timestamps": "false"}
 
 def _upload(client, name, audio_bytes):
     return client.post(
-        "/api/v1/audios",
+        "/api/v1/audio",
         files={"file": (name, audio_bytes, "audio/mpeg")},
         data=FORM_DATA,
     )
