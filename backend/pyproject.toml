@@ -5,7 +5,6 @@ description = "Self-hosted web app that turns audio and video recordings into tr
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "alembic>=1.17.1",
     "apscheduler>=3.11.1",
     "av>=18,<19",
     "fastapi[standard]>=0.168.1",
@@ -16,7 +15,6 @@ dependencies = [
     "nvidia-cublas-cu12>=12.8",
     "nvidia-cudnn-cu12>=9.10",
     "pydantic-settings>=2.11.0",
-    "sqlmodel>=0.0.27",
     "uvicorn>=0.38.0",
 ]
 
