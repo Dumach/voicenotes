@@ -19,10 +19,10 @@ scheduler = BackgroundScheduler()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # bring the database schema up to date before serving requests;
-    # alembic is the single source of truth (no-op when already at head)
+    logger.info("Starting up...")
+    logger.info("Running alembic upgrade head...")
     run_migrations()
-    # scheduled cleanup: prune uploads/transcriptions older than max_age_days
+    logger.info("Migrations finished")
     scheduler.add_job(prune_old_files_job, CronTrigger(hour=22, minute=30))
     scheduler.start()
     try:
