@@ -1,0 +1,32 @@
+# Example systemd unit for deploying voicenotes.
+#
+# 1. Copy the project to /opt/voicenotes (or adjust the paths below).
+# 2. Set up the environment:
+#      cd /opt/voicenotes/backend
+#      uv sync
+#      cp ../example.env ../.env   # then edit .env (GPU is required)
+#      cd app && uv run alembic upgrade head
+# 3. Install and start the service:
+#      sudo cp voicenotes.service.example /etc/systemd/system/voicenotes.service
+#      sudo systemctl daemon-reload
+#      sudo systemctl enable --now voicenotes
+#
+# Note: transcription requires a CUDA GPU. The nvidia cu12 wheels from
+# pyproject.toml provide the CUDA 12 runtime; whisper_service.py adds them
+# to LD_LIBRARY_PATH automatically, so no extra environment setup is needed.
+
+[Unit]
+Description=Voice Notes transcription service
+After=network.target
+
+[Service]
+User=root
+Group=root
+WorkingDirectory=/opt/voicenotes/backend
+ExecStart=/opt/voicenotes/backend/.venv/bin/serve --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=5
+Environment="PYTHONUNBUFFERED=1"
+
+[Install]
+WantedBy=multi-user.target
