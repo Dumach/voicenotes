@@ -1,6 +1,7 @@
-from datetime import datetime
-from sqlmodel import Field, SQLModel
 import uuid
+from datetime import datetime
+
+from sqlmodel import Field, SQLModel
 
 
 class Audio(SQLModel, table=True):
@@ -11,10 +12,9 @@ class Audio(SQLModel, table=True):
         False, description="Include timestamps in transcription output"
     )
     created_at: datetime = Field(default_factory=datetime.now)
-
-
-class AudioCreate(SQLModel):
-    download_url: str
+    transcription_filename: str | None = Field(
+        default=None, description="Name of the generated transcription file"
+    )
 
 
 class AudioUpdate(SQLModel):

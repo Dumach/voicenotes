@@ -1,4 +1,7 @@
+import uuid
+
 from pydantic import BaseModel, Field
+
 
 class UploadAudioRequest(BaseModel):
     """Optional metadata sent with the audio upload."""
@@ -14,4 +17,5 @@ class UploadAudioRequest(BaseModel):
 class AudioResponse(BaseModel):
     """Response returned after audio upload/transcription."""
 
+    audio_id: uuid.UUID
     download_url: str
