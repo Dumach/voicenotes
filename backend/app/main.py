@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import PROJECT_ROOT, get_settings
 from app.core.logger import logger
+from app.core.migrations import run_migrations
 from app.jobs.jobs import prune_old_files_job
 from app.routers import audio_router
 
@@ -18,6 +19,9 @@ scheduler = BackgroundScheduler()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # bring the database schema up to date before serving requests;
+    # alembic is the single source of truth (no-op when already at head)
+    run_migrations()
     # scheduled cleanup: prune uploads/transcriptions older than max_age_days
     scheduler.add_job(prune_old_files_job, CronTrigger(hour=22, minute=30))
     scheduler.start()

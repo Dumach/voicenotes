@@ -1,10 +1,11 @@
 from logging.config import fileConfig
 
 from alembic import context
-from core.config import get_settings
-from models.audio_model import Audio  # noqa: F401  (side effect: registers the table)
 from sqlalchemy import engine_from_config, pool
 from sqlmodel import SQLModel
+
+from app.core.config import get_settings
+from app.models.audio_model import Audio  # noqa: F401 (side effect: registers table)
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -14,7 +15,13 @@ config.set_main_option("sqlalchemy.url", get_settings().database_url)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
-if config.config_file_name is not None:
+# Skipped when migrations are driven from inside the app (see
+# app/core/migrations.py): the service already configures logging, and
+# reconfiguring from the ini would reset the root logger's level and
+# handlers and disable other existing loggers (e.g. uvicorn's).
+if config.config_file_name is not None and not config.attributes.get(
+    "skip_logging_config"
+):
     fileConfig(config.config_file_name)
 
 # add your model's MetaData object here

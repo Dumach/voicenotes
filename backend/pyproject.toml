@@ -77,11 +77,11 @@ extend-immutable-calls = [
 
 [tool.ty.src]
 include = ["app", "tests"]
-# Alembic migrations are generated artifacts and don't fit static analysis:
-# env.py imports models through a cwd-relative path (alembic is run from
-# app/, so `core`/`models` are top-level there), and the version files reach
-# sqlmodel submodules that are only imported for their side effect.
-exclude = ["app/migrations"]
+# The generated alembic revision files reference sqlmodel submodules
+# (e.g. sqlmodel.sql.sqltypes) without importing them explicitly, which
+# ty flags as possibly-missing-submodule. They are generated artifacts,
+# so they stay out of type checking; the hand-written env.py is checked.
+exclude = ["app/migrations/versions"]
 
 [dependency-groups]
 dev = [
