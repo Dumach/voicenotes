@@ -6,18 +6,25 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.core.config import get_settings, PROJECT_ROOT
-from app.jobs.jobs import clear_uploads_job
+from app.core.config import PROJECT_ROOT, get_settings
+from app.core.logger import logger
+from app.jobs.jobs import prune_old_files_job
 from app.routers import audio_router
 
 settings = get_settings()
 
+scheduler = BackgroundScheduler()
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # initialize db
-    yield  # run app
-    # close connections
-    scheduler.shutdown()
+    # scheduled cleanup: prune uploads/transcriptions older than max_age_days
+    scheduler.add_job(prune_old_files_job, CronTrigger(hour=22, minute=30))
+    scheduler.start()
+    try:
+        yield  # run app
+    finally:
+        scheduler.shutdown()
 
 
 app = FastAPI(
@@ -36,15 +43,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# app.include_router(notes_router.router)
 app.include_router(audio_router.router)
 
-app.mount("/", StaticFiles(directory=PROJECT_ROOT / "frontend" / "dist", html=True))
-
-scheduler = BackgroundScheduler()
-trigger = CronTrigger(hour=22, minute=30)
-scheduler.add_job(clear_uploads_job, trigger)
-scheduler.start()
+# Serve the built frontend; skip the mount when the frontend has not been
+# built yet so the API still starts (and tests do not fail).
+dist_path = PROJECT_ROOT / "frontend" / "dist"
+if dist_path.exists():
+    app.mount("/", StaticFiles(directory=dist_path, html=True))
+else:
+    logger.warning(f"Frontend build not found at {dist_path}; run 'npm run build'")
 
 
 if __name__ == "__main__":
