@@ -7,14 +7,34 @@
       Alfa verzió
     </p>
     <!-- Drag & Drop Zone -->
-    <FileUploader @file-selected="handleFile" />
+    <div class="relative">
+      <FileUploader
+        :disabled="isUploading"
+        @file-selected="handleFile"
+      />
+      <div
+        v-if="isUploading"
+        role="status"
+        aria-live="polite"
+        class="absolute inset-0 rounded-xl bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center gap-3"
+      >
+        <LoadingSpinner class="h-10 w-10 text-blue-600" />
+        <p class="text-sm font-medium text-gray-700">
+          Az átirat folyamatban van.
+        </p>
+        <p class="text-xs text-gray-500">
+          Ez eltarthat néhány percig.
+        </p>
+      </div>
+    </div>
     <!-- Options -->
     <div class="mt-6 space-y-2">
       <label class="flex items-center gap-2">
         <span class="text-lg">Nyelv:</span>
         <select
           v-model="language"
-          class="border rounded-md px-2 py-1 text-gray-700 focus:ring-1 focus:ring-gray-400"
+          :disabled="isUploading"
+          class="border rounded-md px-2 py-1 text-gray-700 focus:ring-1 focus:ring-gray-400 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <option value="hu">Magyar</option>
           <option value="en">Angol</option>
@@ -25,7 +45,8 @@
         <input
           v-model="includeTimestamps"
           type="checkbox"
-          class="w-4 h-4 text-black border-gray-400 rounded focus:ring-gray-500"
+          :disabled="isUploading"
+          class="w-4 h-4 text-black border-gray-400 rounded focus:ring-gray-500 disabled:opacity-50 disabled:cursor-not-allowed"
         >
         Időbélyegek is benne legyenek?
       </label>
@@ -44,7 +65,7 @@
       class="mt-4 text-center"
     >
       <h3 class="text-lg font-semibold mb-1">
-        Transzkripció készen!
+        Átirat készen!
       </h3>
       <a
         :href="downloadUrl"
@@ -64,6 +85,7 @@
 <script setup>
   import { ref, computed } from 'vue';
   import FileUploader from '../components/FileUploader.vue';
+  import LoadingSpinner from '../components/LoadingSpinner.vue';
 
   const selectedFile = ref(null);
   const language = ref('hu');
@@ -99,7 +121,7 @@
         downloadUrl.value = `${data.download_url}`;
       } else {
         console.log(data.detail);
-        throw new Error(data.detail || 'Transzkripció sikertelen');
+        throw new Error(data.detail || 'Átirat készítése sikertelen');
       }
     } catch (err) {
       error.value = err.message;

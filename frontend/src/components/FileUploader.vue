@@ -1,7 +1,7 @@
 <template>
   <div
     class="relative w-80 h-40 border-2 border-dashed border-gray-400 rounded-xl flex flex-col items-center justify-center bg-white hover:border-gray-600 transition cursor-pointer"
-    :class="{ 'border-gray-700 bg-gray-50': dragging }"
+    :class="{ 'border-gray-700 bg-gray-50': dragging && !disabled, 'opacity-60 cursor-not-allowed': disabled }"
     @dragover.prevent="dragging = true"
     @dragleave.prevent="dragging = false"
     @drop.prevent="handleDrop"
@@ -40,6 +40,13 @@
 <script setup>
   import { ref } from 'vue';
 
+  const props = defineProps({
+    disabled: {
+      type: Boolean,
+      default: false,
+    },
+  });
+
   const emit = defineEmits(['file-selected']);
   const selectedFile = ref(null);
   const dragging = ref(false);
@@ -51,10 +58,12 @@
   }
 
   function openFilePicker() {
+    if (props.disabled) return;
     fileInput.value.click();
   }
 
   function handleDrop(e) {
+    if (props.disabled) return;
     dragging.value = false;
     if (e.dataTransfer.files.length > 0) {
       selectedFile.value = e.dataTransfer.files[0];
