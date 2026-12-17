@@ -33,9 +33,7 @@ def _validate_media(audio_path: Path) -> None:
 
     if not has_audio:
         audio_path.unlink(missing_ok=True)
-        raise HTTPException(
-            status_code=400, detail="A feltöltött fájlban nincs hangsáv"
-        )
+        raise HTTPException(status_code=400, detail="A feltöltött fájlban nincs hangsáv")
 
 
 @router.post("/audio", response_model=AudioResponse)
@@ -68,7 +66,10 @@ async def create_audio(
     output_format = "vtt" if include_timestamps else "txt"
     model = WhisperTranscriber(settings.model_size, language)
     code, _, stderr = await model.whisper_cli(
-        audio_path, output_format=output_format, output_dir=OUTPUT_DIR
+        audio_path,
+        output_format=output_format,
+        output_dir=OUTPUT_DIR,
+        with_timestamps=include_timestamps,
     )
 
     if code != 0:
@@ -80,9 +81,7 @@ async def create_audio(
         raise HTTPException(status_code=500, detail="Output file not found")
 
     logger.debug(f"Download path is: /api/v1/download/{output_file.name}")
-    return AudioResponse(
-        audio_id=audio_id, download_url=f"/api/v1/download/{output_file.name}"
-    )
+    return AudioResponse(audio_id=audio_id, download_url=f"/api/v1/download/{output_file.name}")
 
 
 @router.get("/download/{filename}")

@@ -34,11 +34,7 @@ def _nvidia_lib_paths() -> list[str]:
     nvidia_root = Path(sysconfig.get_paths()["purelib"]) / "nvidia"
     if not nvidia_root.is_dir():
         return []
-    return [
-        str(pkg / "lib")
-        for pkg in sorted(nvidia_root.iterdir())
-        if (pkg / "lib").is_dir()
-    ]
+    return [str(pkg / "lib") for pkg in sorted(nvidia_root.iterdir()) if (pkg / "lib").is_dir()]
 
 
 def _whisper_binary() -> str:
@@ -53,10 +49,42 @@ def _whisper_binary() -> str:
     found = shutil.which("faster-whisper")
     if found:
         return found
-    raise RuntimeError(
-        "faster-whisper binary not found; install it with 'uv sync' "
-        "(faster-whisper-cli package)"
-    )
+    raise RuntimeError("faster-whisper binary not found; install it with 'uv sync' (faster-whisper-cli package)")
+
+
+def _strip_timestamps(content: str) -> str:
+    """Convert SRT-style subtitle content to plain text.
+
+    The faster-whisper CLI always writes numbered blocks with
+    ``start --> end`` timestamp lines, regardless of the requested output
+    extension. When timestamps are disabled we drop the index and
+    timestamp lines and keep only the transcribed text.
+
+    A bare integer is only treated as a block index when the line below it
+    is a timestamp line, so transcribed text that happens to be numeric
+    (e.g. a segment reading "42") is preserved.
+    """
+    lines = content.splitlines()
+    result = []
+    i = 0
+    total = len(lines)
+    while i < total:
+        line = lines[i].strip()
+        if not line:
+            i += 1
+            continue
+        # block index line: a bare integer directly above a "start --> end" line
+        if line.isdigit() and i + 1 < total and "-->" in lines[i + 1]:
+            i += 2  # skip the index and its timestamp line together
+            continue
+        # timestamp line
+        if "-->" in line:
+            i += 1
+            continue
+        # transcribed text
+        result.append(line)
+        i += 1
+    return "\n".join(result)
 
 
 class WhisperTranscriber:
@@ -74,6 +102,7 @@ class WhisperTranscriber:
         self,
         audio_path: Path,
         output_dir: Path,
+        with_timestamps: bool,
         task: str = "transcribe",
         output_format: str = "vtt",
         device: str | None = None,
@@ -83,6 +112,8 @@ class WhisperTranscriber:
         Args:
             audio_path: Input audio file to transcribe.
             output_dir: Directory the transcription is written to.
+            with_timestamps: When False, the SRT-style output is stripped
+                back to plain text (index and timestamp lines removed).
             task: "transcribe" or "translate".
             output_format: Output file extension ("txt" or "vtt"). Note the
                 faster-whisper CLI always writes SRT-style content; the
@@ -122,9 +153,7 @@ class WhisperTranscriber:
         nvidia_paths = _nvidia_lib_paths()
         if nvidia_paths:
             existing = env.get("LD_LIBRARY_PATH")
-            env["LD_LIBRARY_PATH"] = ":".join(
-                [*nvidia_paths, existing] if existing else nvidia_paths
-            )
+            env["LD_LIBRARY_PATH"] = ":".join([*nvidia_paths, existing] if existing else nvidia_paths)
 
         async with TRANSCRIBE_SEMAPHORE:
             process = await asyncio.create_subprocess_exec(
@@ -134,14 +163,9 @@ class WhisperTranscriber:
                 env=env,
             )
             try:
-                stdout, stderr = await asyncio.wait_for(
-                    process.communicate(), timeout=TRANSCRIBE_TIMEOUT_SECONDS
-                )
+                stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=TRANSCRIBE_TIMEOUT_SECONDS)
             except TimeoutError:
-                logger.error(
-                    f"Whisper timed out after {TRANSCRIBE_TIMEOUT_SECONDS}s; "
-                    "killing the process"
-                )
+                logger.error(f"Whisper timed out after {TRANSCRIBE_TIMEOUT_SECONDS}s; killing the process")
                 process.kill()
                 await process.wait()  # reap the killed process
                 return (
@@ -155,5 +179,13 @@ class WhisperTranscriber:
             logger.debug(f"[STDOUT] {stdout.decode()}")
         if stderr:
             logger.error(f"[STDERR] {stderr.decode()}")
+
+        # The CLI always writes SRT-style content; strip the timestamps
+        # back down to plain text when the caller opted out of them.
+        if process.returncode == 0 and not with_timestamps and output_file.exists():
+            output_file.write_text(
+                _strip_timestamps(output_file.read_text(encoding="utf-8")),
+                encoding="utf-8",
+            )
 
         return process.returncode, stdout.decode(), stderr.decode()

@@ -77,6 +77,7 @@ def mock_whisper(monkeypatch):
         self,
         audio_path,
         output_dir,
+        with_timestamps,
         task="transcribe",
         output_format="vtt",
         device=None,
@@ -86,6 +87,7 @@ def mock_whisper(monkeypatch):
                 "audio_path": Path(audio_path),
                 "output_format": output_format,
                 "output_dir": Path(output_dir),
+                "with_timestamps": with_timestamps,
             }
         )
         output = Path(output_dir) / f"{Path(audio_path).stem}.{output_format}"
