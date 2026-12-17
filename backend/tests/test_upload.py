@@ -1,4 +1,4 @@
-"""Tests for POST /api/audios: filename sanitization and media validation."""
+"""Tests for POST /api/v1/audios: filename sanitization and media validation."""
 
 import uuid
 
@@ -6,13 +6,13 @@ import uuid
 def test_upload_valid_audio(client, isolated_dirs, mock_whisper, audio_bytes):
     uploads, transcriptions = isolated_dirs
     response = client.post(
-        "/api/audios",
+        "/api/v1/audios",
         files={"file": ("meeting.mp3", audio_bytes, "audio/mpeg")},
         data={"language": "hu", "include_timestamps": "true"},
     )
     assert response.status_code == 200
     body = response.json()
-    assert body["download_url"].startswith("/api/download/")
+    assert body["download_url"].startswith("/api/v1/download/")
     # the response carries the id of the created database row
     assert uuid.UUID(body["audio_id"])
 
@@ -31,14 +31,14 @@ def test_upload_stores_transcription_filename(
 ):
     _, transcriptions = isolated_dirs
     response = client.post(
-        "/api/audios",
+        "/api/v1/audios",
         files={"file": ("meeting.mp3", audio_bytes, "audio/mpeg")},
         data={"language": "hu", "include_timestamps": "false"},
     )
     assert response.status_code == 200
 
     audio_id = response.json()["audio_id"]
-    fetched = client.get(f"/api/audio/{audio_id}").json()
+    fetched = client.get(f"/api/v1/audio/{audio_id}").json()
     assert fetched["transcription_filename"].endswith(".txt")
     assert (transcriptions / fetched["transcription_filename"]).exists()
 
@@ -48,7 +48,7 @@ def test_upload_sanitizes_traversal_filename(
 ):
     uploads, _ = isolated_dirs
     response = client.post(
-        "/api/audios",
+        "/api/v1/audios",
         files={"file": ("../../evil.mp3", audio_bytes, "audio/mpeg")},
         data={"language": "hu", "include_timestamps": "false"},
     )
@@ -66,7 +66,7 @@ def test_upload_rejects_filename_without_basename(
 ):
     # "/" has no basename, so the sanitization guard must reject it
     response = client.post(
-        "/api/audios",
+        "/api/v1/audios",
         files={"file": ("/", audio_bytes, "audio/mpeg")},
         data={"language": "hu", "include_timestamps": "false"},
     )
@@ -77,7 +77,7 @@ def test_upload_rejects_filename_without_basename(
 def test_upload_rejects_unreadable_file(client, isolated_dirs, mock_whisper):
     uploads, _ = isolated_dirs
     response = client.post(
-        "/api/audios",
+        "/api/v1/audios",
         files={"file": ("notes.txt", b"just some text, not media", "text/plain")},
         data={"language": "hu", "include_timestamps": "false"},
     )
@@ -93,7 +93,7 @@ def test_upload_rejects_video_without_audio(
 ):
     uploads, _ = isolated_dirs
     response = client.post(
-        "/api/audios",
+        "/api/v1/audios",
         files={"file": ("videoonly.webm", video_only_bytes, "video/webm")},
         data={"language": "hu", "include_timestamps": "false"},
     )

@@ -20,7 +20,7 @@ def test_list_audios(client, test_engine):
     _make_audio(test_engine, filename="a.mp3")
     _make_audio(test_engine, filename="b.mp3")
 
-    response = client.get("/api/audios")
+    response = client.get("/api/v1/audios")
     assert response.status_code == 200
     body = response.json()
     assert len(body) == 2
@@ -31,7 +31,7 @@ def test_list_audios_pagination(client, test_engine):
     for i in range(3):
         _make_audio(test_engine, filename=f"{i}.mp3")
 
-    response = client.get("/api/audios", params={"offset": 0, "limit": 2})
+    response = client.get("/api/v1/audios", params={"offset": 0, "limit": 2})
     assert response.status_code == 200
     assert len(response.json()) == 2
 
@@ -39,13 +39,13 @@ def test_list_audios_pagination(client, test_engine):
 def test_get_audio(client, test_engine):
     audio = _make_audio(test_engine, filename="a.mp3")
 
-    response = client.get(f"/api/audio/{audio.id}")
+    response = client.get(f"/api/v1/audio/{audio.id}")
     assert response.status_code == 200
     assert response.json()["filename"] == "a.mp3"
 
 
 def test_get_missing_audio(client):
-    response = client.get(f"/api/audio/{uuid.uuid4()}")
+    response = client.get(f"/api/v1/audio/{uuid.uuid4()}")
     assert response.status_code == 404
 
 
@@ -53,7 +53,7 @@ def test_patch_audio(client, test_engine):
     audio = _make_audio(test_engine, filename="a.mp3", language="hu")
 
     response = client.patch(
-        f"/api/audio/{audio.id}",
+        f"/api/v1/audio/{audio.id}",
         json={"language": "en", "include_timestamps": True},
     )
     assert response.status_code == 200
@@ -63,7 +63,7 @@ def test_patch_audio(client, test_engine):
 
 
 def test_patch_missing_audio(client):
-    response = client.patch(f"/api/audio/{uuid.uuid4()}", json={"language": "en"})
+    response = client.patch(f"/api/v1/audio/{uuid.uuid4()}", json={"language": "en"})
     assert response.status_code == 404
 
 
@@ -79,13 +79,13 @@ def test_delete_audio_removes_files(client, isolated_dirs, test_engine):
     audio_file.write_bytes(b"x")
     transcription_file.write_bytes(b"x")
 
-    response = client.delete(f"/api/audios/{audio.id}")
+    response = client.delete(f"/api/v1/audios/{audio.id}")
     assert response.status_code == 200
     assert response.json() == {"ok": True}
 
     assert not audio_file.exists()
     assert not transcription_file.exists()
-    assert client.get(f"/api/audio/{audio.id}").status_code == 404
+    assert client.get(f"/api/v1/audio/{audio.id}").status_code == 404
 
 
 def test_delete_audio_without_transcription(client, isolated_dirs, test_engine):
@@ -94,11 +94,11 @@ def test_delete_audio_without_transcription(client, isolated_dirs, test_engine):
     audio_file = uploads / f"{audio.id}_a.mp3"
     audio_file.write_bytes(b"x")
 
-    response = client.delete(f"/api/audios/{audio.id}")
+    response = client.delete(f"/api/v1/audios/{audio.id}")
     assert response.status_code == 200
     assert not audio_file.exists()
 
 
 def test_delete_missing_audio(client):
-    response = client.delete(f"/api/audios/{uuid.uuid4()}")
+    response = client.delete(f"/api/v1/audios/{uuid.uuid4()}")
     assert response.status_code == 404

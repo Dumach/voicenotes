@@ -15,7 +15,7 @@ from app.models.audio_model import Audio, AudioUpdate
 from app.schemas.audio_schema import AudioResponse
 from app.services.whisper_service import WhisperTranscriber
 
-router = APIRouter(prefix="/api", tags=["audio"])
+router = APIRouter(prefix="/api/v1", tags=["audio"])
 
 
 def _validate_media(audio_path: Path) -> None:
@@ -158,9 +158,9 @@ async def create_audio(
     session.commit()
     session.refresh(audio)
 
-    logger.debug(f"Download path is: /api/download/{output_file.name}")
+    logger.debug(f"Download path is: /api/v1/download/{output_file.name}")
     return AudioResponse(
-        audio_id=audio.id, download_url=f"/api/download/{output_file.name}"
+        audio_id=audio.id, download_url=f"/api/v1/download/{output_file.name}"
     )
 
 

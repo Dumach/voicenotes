@@ -89,7 +89,7 @@
       formData.append('language', language.value);
       formData.append('include_timestamps', includeTimestamps.value);
 
-      const res = await fetch('/api/audios', {
+      const res = await fetch('/api/v1/audios', {
         method: 'POST',
         body: formData,
       });
