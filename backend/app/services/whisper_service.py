@@ -15,6 +15,12 @@ from app.core.logger import logger
 # between requests.
 TRANSCRIBE_SEMAPHORE = asyncio.Semaphore(1)
 
+# A hung faster-whisper process (GPU/driver hiccup) must not block the
+# pipeline forever: the semaphore above serializes every request, so one
+# stuck subprocess would queue all later uploads until the service is
+# restarted. After this many seconds the process is killed.
+TRANSCRIBE_TIMEOUT_SECONDS = 300  # 5 minutes
+
 
 def _nvidia_lib_paths() -> list[str]:
     """Library directories of the pip-installed nvidia CUDA 12 wheels.
@@ -85,7 +91,9 @@ class WhisperTranscriber:
                 Defaults to the configured device.
 
         Returns:
-            Tuple of (return code, stdout, stderr).
+            Tuple of (return code, stdout, stderr). If the CLI process runs
+            longer than ``TRANSCRIBE_TIMEOUT_SECONDS``, it is killed and a
+            non-zero return code with a timeout message is returned.
         """
         settings = self.settings
         device = device or settings.device
@@ -125,7 +133,22 @@ class WhisperTranscriber:
                 stderr=asyncio.subprocess.PIPE,
                 env=env,
             )
-            stdout, stderr = await process.communicate()
+            try:
+                stdout, stderr = await asyncio.wait_for(
+                    process.communicate(), timeout=TRANSCRIBE_TIMEOUT_SECONDS
+                )
+            except asyncio.TimeoutError:
+                logger.error(
+                    f"Whisper timed out after {TRANSCRIBE_TIMEOUT_SECONDS}s; "
+                    "killing the process"
+                )
+                process.kill()
+                await process.wait()  # reap the killed process
+                return (
+                    1,
+                    "",
+                    f"Transcription timed out after {TRANSCRIBE_TIMEOUT_SECONDS} seconds",
+                )
 
         logger.debug(f"Whisper exited with code: {process.returncode}")
         if stdout:
