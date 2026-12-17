@@ -37,9 +37,12 @@ def rm_old_files(directory: Path, max_age_days: int):
     for filename in os.listdir(directory):
         file_path = os.path.join(directory, filename)
         try:
-            if os.path.isfile(file_path) and not os.path.islink(file_path):
-                if os.stat(file_path).st_mtime < cutoff:
-                    os.unlink(file_path)
+            if (
+                os.path.isfile(file_path)
+                and not os.path.islink(file_path)
+                and os.stat(file_path).st_mtime < cutoff
+            ):
+                os.unlink(file_path)
         except OSError as e:
             logger.error(f"Error deleting {file_path}: {e}")
 
@@ -48,9 +51,7 @@ def prune_old_db_rows(max_age_days: int):
     """Delete database rows older than the cutoff."""
     cutoff = datetime.now() - timedelta(days=max_age_days)
     with Session(db.engine) as session:
-        old_audios = session.exec(
-            select(Audio).where(Audio.created_at < cutoff)
-        ).all()
+        old_audios = session.exec(select(Audio).where(Audio.created_at < cutoff)).all()
         for audio in old_audios:
             session.delete(audio)
         if old_audios:

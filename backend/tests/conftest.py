@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlmodel import SQLModel, Session, create_engine
+from sqlmodel import Session, SQLModel, create_engine
 
 from app.core import db
+from app.core.db import get_session
 from app.jobs import jobs
 from app.main import app
-from app.core.db import get_session
 from app.routers import audio_router
 
 

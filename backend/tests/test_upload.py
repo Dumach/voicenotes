@@ -26,7 +26,9 @@ def test_upload_valid_audio(client, isolated_dirs, mock_whisper, audio_bytes):
     assert mock_whisper[0]["output_format"] == "vtt"
 
 
-def test_upload_stores_transcription_filename(client, isolated_dirs, mock_whisper, audio_bytes):
+def test_upload_stores_transcription_filename(
+    client, isolated_dirs, mock_whisper, audio_bytes
+):
     _, transcriptions = isolated_dirs
     response = client.post(
         "/api/audios",
@@ -41,7 +43,9 @@ def test_upload_stores_transcription_filename(client, isolated_dirs, mock_whispe
     assert (transcriptions / fetched["transcription_filename"]).exists()
 
 
-def test_upload_sanitizes_traversal_filename(client, isolated_dirs, mock_whisper, audio_bytes):
+def test_upload_sanitizes_traversal_filename(
+    client, isolated_dirs, mock_whisper, audio_bytes
+):
     uploads, _ = isolated_dirs
     response = client.post(
         "/api/audios",
@@ -57,7 +61,9 @@ def test_upload_sanitizes_traversal_filename(client, isolated_dirs, mock_whisper
     assert saved[0].parent == uploads
 
 
-def test_upload_rejects_filename_without_basename(client, isolated_dirs, mock_whisper, audio_bytes):
+def test_upload_rejects_filename_without_basename(
+    client, isolated_dirs, mock_whisper, audio_bytes
+):
     # "/" has no basename, so the sanitization guard must reject it
     response = client.post(
         "/api/audios",
@@ -82,7 +88,9 @@ def test_upload_rejects_unreadable_file(client, isolated_dirs, mock_whisper):
     assert list(uploads.iterdir()) == []
 
 
-def test_upload_rejects_video_without_audio(client, isolated_dirs, mock_whisper, video_only_bytes):
+def test_upload_rejects_video_without_audio(
+    client, isolated_dirs, mock_whisper, video_only_bytes
+):
     uploads, _ = isolated_dirs
     response = client.post(
         "/api/audios",

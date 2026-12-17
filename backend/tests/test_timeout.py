@@ -44,7 +44,9 @@ def test_timeout_kills_hung_process(client, isolated_dirs, audio_bytes, monkeypa
     assert killed["count"] == 1
 
 
-def test_semaphore_released_after_timeout(client, isolated_dirs, audio_bytes, monkeypatch):
+def test_semaphore_released_after_timeout(
+    client, isolated_dirs, audio_bytes, monkeypatch
+):
     # The whole point of the timeout: one stuck process must not queue every
     # later upload. After the timeout fires, the next upload must succeed.
     class HangingProcess:
@@ -80,5 +82,9 @@ def test_semaphore_released_after_timeout(client, isolated_dirs, audio_bytes, mo
     monkeypatch.setattr(whisper_service.asyncio, "create_subprocess_exec", fake_exec)
     monkeypatch.setattr(whisper_service, "TRANSCRIBE_TIMEOUT_SECONDS", 0.1)
 
-    assert _upload(client, "a.mp3", audio_bytes).status_code == 500  # hangs, then killed
-    assert _upload(client, "b.mp3", audio_bytes).status_code == 200  # semaphore was released
+    assert (
+        _upload(client, "a.mp3", audio_bytes).status_code == 500
+    )  # hangs, then killed
+    assert (
+        _upload(client, "b.mp3", audio_bytes).status_code == 200
+    )  # semaphore was released

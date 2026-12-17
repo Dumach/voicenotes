@@ -137,7 +137,7 @@ class WhisperTranscriber:
                 stdout, stderr = await asyncio.wait_for(
                     process.communicate(), timeout=TRANSCRIBE_TIMEOUT_SECONDS
                 )
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 logger.error(
                     f"Whisper timed out after {TRANSCRIBE_TIMEOUT_SECONDS}s; "
                     "killing the process"
@@ -147,7 +147,7 @@ class WhisperTranscriber:
                 return (
                     1,
                     "",
-                    f"Transcription timed out after {TRANSCRIBE_TIMEOUT_SECONDS} seconds",
+                    f"Transcription timed out after {TRANSCRIBE_TIMEOUT_SECONDS}s",
                 )
 
         logger.debug(f"Whisper exited with code: {process.returncode}")

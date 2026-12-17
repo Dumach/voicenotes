@@ -32,7 +32,7 @@ def _validate_media(audio_path: Path) -> None:
         raise HTTPException(
             status_code=400,
             detail="A fájl nem megnyitható: nem támogatott médiumformátum",
-        )
+        ) from None
 
     if not has_audio:
         audio_path.unlink(missing_ok=True)
@@ -146,9 +146,7 @@ async def create_audio(
     )
 
     if code != 0:
-        raise HTTPException(
-            status_code=500, detail=f"Transcription failed: {stderr}"
-        )
+        raise HTTPException(status_code=500, detail=f"Transcription failed: {stderr}")
 
     # The faster-whisper CLI writes exactly to the path we passed in
     output_file = OUTPUT_DIR / f"{audio_path.stem}.{output_format}"

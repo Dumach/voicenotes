@@ -52,8 +52,10 @@ def test_rm_old_files_keeps_files_at_the_boundary(isolated_dirs):
     assert fresh_upload.exists()
 
 
-def test_prune_job_removes_old_files_and_db_rows(isolated_dirs, test_engine, monkeypatch):
-    uploads, transcriptions = isolated_dirs
+def test_prune_job_removes_old_files_and_db_rows(
+    isolated_dirs, test_engine, monkeypatch
+):
+    uploads, _ = isolated_dirs
     monkeypatch.setattr(jobs, "get_settings", lambda: SimpleNamespace(max_age_days=7))
 
     old_upload = uploads / "old.webm"
@@ -69,7 +71,7 @@ def test_prune_job_removes_old_files_and_db_rows(isolated_dirs, test_engine, mon
         session.add(old_audio)
         session.add(new_audio)
         session.commit()
-        old_id, new_id = old_audio.id, new_audio.id
+        new_id = new_audio.id
 
     jobs.prune_old_files_job()
 

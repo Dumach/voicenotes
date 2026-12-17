@@ -6,9 +6,7 @@ from pydantic import BaseModel, Field
 class UploadAudioRequest(BaseModel):
     """Optional metadata sent with the audio upload."""
 
-    language: str = Field(
-        "hu", description="Language code, e.g. 'en', 'hu', 'de'"
-    )
+    language: str = Field("hu", description="Language code, e.g. 'en', 'hu', 'de'")
     include_timestamps: bool = Field(
         False, description="Include timestamps in transcription output"
     )
