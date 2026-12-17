@@ -3,7 +3,7 @@
     <h1 class="text-4xl font-semibold mb-1">
       Hang → Jegyzet átalakítás
     </h1>
-    <p class="text-lg italic text-gray-500 mb-6">
+    <p class="text-lg italic text-gray-600 mb-6">
       Alfa verzió
     </p>
     <!-- Drag & Drop Zone -->
@@ -54,7 +54,7 @@
     <!-- Upload Button -->
     <button
       :disabled="!selectedFile || isUploading"
-      class="mt-6 block px-6 py-2 text-gray-100 font-semibold rounded-sm bg-blue-600 hover:bg-blue-700 hover:cursor-pointer transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-blue-600"
+      class="mt-6 block px-6 py-2 text-white font-semibold rounded-sm bg-blue-600 hover:bg-blue-700 hover:cursor-pointer transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:text-white disabled:bg-blue-600"
       @click="uploadFile"
     >
       {{ isUploading ? 'Feldolgozás...' : 'Feltölt' }}

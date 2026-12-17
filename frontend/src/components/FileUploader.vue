@@ -67,7 +67,7 @@
 
   function onFileChange(e) {
     selectedFile.value = e.target.files[0] || null;
-	emit('file-selected', selectedFile.value)
+    emit('file-selected', selectedFile.value);
   }
 
   function openFilePicker() {
@@ -80,7 +80,7 @@
     dragging.value = false;
     if (e.dataTransfer.files.length > 0) {
       selectedFile.value = e.dataTransfer.files[0];
-	  emit('file-selected', selectedFile.value)
+      emit('file-selected', selectedFile.value);
     }
   }
 </script>
