@@ -8,7 +8,7 @@ dependencies = [
     "alembic>=1.17.1",
     "apscheduler>=3.11.1",
     "av>=18,<19",
-    "fastapi[standard]>=0.121.0",
+    "fastapi[standard]>=0.168.1",
     "faster-whisper>=1.2.1",
     "faster-whisper-cli>=1.0.1",
     # ctranslate2 needs the CUDA 12 runtime; the system only ships CUDA 13
