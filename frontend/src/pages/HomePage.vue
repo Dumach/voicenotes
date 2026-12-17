@@ -62,6 +62,7 @@
     <!-- Result / Error -->
     <div
       v-if="downloadUrl"
+      role="status"
       class="mt-4 text-center"
     >
       <h3 class="text-lg font-semibold mb-1">
@@ -75,6 +76,7 @@
     </div>
     <p
       v-if="error"
+      role="alert"
       class="text-red-600 mt-2"
     >
       {{ error }}

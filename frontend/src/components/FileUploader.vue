@@ -1,14 +1,21 @@
 <template>
   <div
-    class="relative w-80 h-40 border-2 border-dashed border-gray-400 rounded-xl flex flex-col items-center justify-center bg-white hover:border-gray-600 transition cursor-pointer"
+    role="button"
+    tabindex="0"
+    :aria-disabled="disabled"
+    :aria-label="zoneLabel"
+    class="relative w-80 h-40 border-2 border-dashed border-gray-400 rounded-xl flex flex-col items-center justify-center bg-white hover:border-gray-600 transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
     :class="{ 'border-gray-700 bg-gray-50': dragging && !disabled, 'opacity-60 cursor-not-allowed': disabled }"
     @dragover.prevent="dragging = true"
     @dragleave.prevent="dragging = false"
     @drop.prevent="handleDrop"
     @click="openFilePicker"
+    @keydown.enter.prevent="openFilePicker"
+    @keydown.space.prevent="openFilePicker"
   >
     <div class="text-center">
       <svg
+        aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg"
         class="h-10 w-10 mx-auto mb-2 text-gray-600"
         fill="none"
@@ -38,7 +45,7 @@
 </template>
 
 <script setup>
-  import { ref } from 'vue';
+  import { computed, ref } from 'vue';
 
   const props = defineProps({
     disabled: {
@@ -51,6 +58,12 @@
   const selectedFile = ref(null);
   const dragging = ref(false);
   const fileInput = ref(null);
+
+  const zoneLabel = computed(() =>
+    selectedFile.value
+      ? `Kiválasztott fájl: ${selectedFile.value.name}. Fájlcseréhez kattintson ide.`
+      : 'Válasszon ki vagy húzzon ide egy hang- vagy videófájlt'
+  );
 
   function onFileChange(e) {
     selectedFile.value = e.target.files[0] || null;
