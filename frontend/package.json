@@ -2,6 +2,7 @@
   "name": "frontend",
   "private": true,
   "version": "0.0.0",
+  "description": "Vue 3 frontend for VoiceNotes: upload audio/video files and download the transcribed text notes",
   "type": "module",
   "scripts": {
     "dev": "vite",

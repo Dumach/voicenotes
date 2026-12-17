@@ -1,7 +1,7 @@
 [project]
 name = "voicenotes"
 version = "0.1.0"
-description = "Add your description here"
+description = "Self-hosted web app that turns audio and video recordings into transcribed text notes"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
