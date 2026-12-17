@@ -42,7 +42,7 @@ pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 88
+line-length = 120
 target-version = "py312"
 # Backend root is the source root, so `app`/`tests` are first-party imports.
 src = ["."]

@@ -32,10 +32,7 @@ class Settings(BaseSettings):
         # Transcription on CPU chokes the processor for minutes per file, so
         # the service only runs on CUDA devices ("cuda", "cuda:0", ...).
         if not value.startswith("cuda"):
-            raise ValueError(
-                f"voicenotes requires a CUDA device, got DEVICE={value!r}; "
-                "use 'cuda' or 'cuda:<index>'"
-            )
+            raise ValueError(f"voicenotes requires a CUDA device, got DEVICE={value!r}; use 'cuda' or 'cuda:<index>'")
         return value
 
 

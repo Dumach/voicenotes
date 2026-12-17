@@ -28,9 +28,7 @@ def overlap_tracker(monkeypatch):
         async def communicate(self):
             state["active"] += 1
             state["max_active"] = max(state["max_active"], state["active"])
-            await asyncio.sleep(
-                0.3
-            )  # hold the "GPU" long enough for overlap to be observable
+            await asyncio.sleep(0.3)  # hold the "GPU" long enough for overlap to be observable
             state["active"] -= 1
             self._output_path.write_text("fake transcription")
             return b"", b""
@@ -67,9 +65,7 @@ def _post_two_uploads(audio_bytes):
     return asyncio.run(run())
 
 
-def test_concurrent_transcriptions_are_serialized(
-    isolated_dirs, overlap_tracker, audio_bytes
-):
+def test_concurrent_transcriptions_are_serialized(isolated_dirs, overlap_tracker, audio_bytes):
     first, second = _post_two_uploads(audio_bytes)
     assert first.status_code == 200
     assert second.status_code == 200
@@ -78,9 +74,7 @@ def test_concurrent_transcriptions_are_serialized(
     assert overlap_tracker["max_active"] == 1
 
 
-def test_without_semaphore_transcriptions_overlap(
-    isolated_dirs, overlap_tracker, audio_bytes, monkeypatch
-):
+def test_without_semaphore_transcriptions_overlap(isolated_dirs, overlap_tracker, audio_bytes, monkeypatch):
     # Control: with the semaphore relaxed, the same two requests do overlap.
     # This proves the previous test isn't passing merely because the requests
     # never run concurrently in the first place.
