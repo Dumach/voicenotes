@@ -5,11 +5,14 @@
 #      cd /opt/voicenotes/backend
 #      uv sync
 #      cp ../example.env ../.env   # then edit .env (GPU is required)
-#      cd app && uv run alembic upgrade head
 # 3. Install and start the service:
 #      sudo cp voicenotes.service.example /etc/systemd/system/voicenotes.service
 #      sudo systemctl daemon-reload
 #      sudo systemctl enable --now voicenotes
+#
+# Note: pending alembic migrations are applied automatically when the
+# service starts, so no separate migration step is needed. Running
+# `cd app && uv run alembic upgrade head` manually still works.
 #
 # Note: transcription requires a CUDA GPU. The nvidia cu12 wheels from
 # pyproject.toml provide the CUDA 12 runtime; whisper_service.py adds them
