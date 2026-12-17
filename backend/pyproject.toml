@@ -43,8 +43,50 @@ constraint-dependencies = ["av<19"]
 pythonpath = ["."]
 testpaths = ["tests"]
 
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+# Backend root is the source root, so `app`/`tests` are first-party imports.
+src = ["."]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # Pyflakes (unused imports/variables, undefined names)
+    "I",   # isort (import ordering)
+    "B",   # flake8-bugbear (likely bugs)
+    "UP",  # pyupgrade (modern syntax for the target version)
+    "SIM", # flake8-simplify
+    "RUF", # Ruff-specific rules
+]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's idiomatic parameter defaults are function calls; allow them so
+# B008 keeps catching genuine mistakes elsewhere.
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.File",
+    "fastapi.Form",
+    "fastapi.Query",
+    "fastapi.Header",
+    "fastapi.Cookie",
+    "fastapi.Path",
+    "fastapi.Body",
+]
+
+[tool.ty.src]
+include = ["app", "tests"]
+# Alembic migrations are generated artifacts and don't fit static analysis:
+# env.py imports models through a cwd-relative path (alembic is run from
+# app/, so `core`/`models` are top-level there), and the version files reach
+# sqlmodel submodules that are only imported for their side effect.
+exclude = ["app/migrations"]
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
     "httpx>=0.28.0",
+    "ruff>=0.17.7",
+    "ty>=1.5.0",
 ]
