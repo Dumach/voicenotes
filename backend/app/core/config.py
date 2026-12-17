@@ -18,6 +18,7 @@ OUTPUT_DIR.mkdir(exist_ok=True)
 class Settings(BaseSettings):
     model_size: str = "small"
     device: str = "cuda"
+    device_index: str = "0"
     compute_type: str = "int8_float16"
     debug: bool = False
     # Uploaded audio and transcriptions are kept for this many days; the

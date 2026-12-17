@@ -142,9 +142,11 @@ class WhisperTranscriber:
             "-o",
             str(output_file),
             "--device",
-            device,
+            self.settings.device,
+            "--device_index",
+            self.settings.device_index,
             "--compute_type",
-            settings.compute_type,
+            self.settings.compute_type,
         ]
 
         logger.debug(f"Command: {' '.join(command)}")
