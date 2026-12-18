@@ -72,6 +72,8 @@ async def create_audio(
         with_timestamps=include_timestamps,
     )
 
+    logger.info(f"Transcription finished for audio file: {audio_path.absolute()}")
+
     if code != 0:
         raise HTTPException(status_code=500, detail=f"Transcription failed: {stderr}")
 
