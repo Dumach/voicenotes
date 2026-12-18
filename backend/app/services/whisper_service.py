@@ -19,7 +19,7 @@ TRANSCRIBE_SEMAPHORE = asyncio.Semaphore(1)
 # pipeline forever: the semaphore above serializes every request, so one
 # stuck subprocess would queue all later uploads until the service is
 # restarted. After this many seconds the process is killed.
-TRANSCRIBE_TIMEOUT_SECONDS = 300  # 5 minutes
+TRANSCRIBE_TIMEOUT_SECONDS = 1800  # 30 minutes -> 6h long transcription
 
 
 def _nvidia_lib_paths() -> list[str]:
